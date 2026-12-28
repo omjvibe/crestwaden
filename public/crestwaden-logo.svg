@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="44" viewBox="0 0 240 44" fill="none">
+  <rect width="44" height="44" rx="4" fill="#D32F2F"/>
+  <path d="M29.5 11.5C27.2 9.2 24.1 8 20.8 8C13.2 8 8 13.8 8 22C8 30.2 13.2 36 20.8 36C24.1 36 27.2 34.8 29.5 32.5L25.4 28.4C24.1 29.7 22.6 30.3 20.8 30.3C16.6 30.3 14.1 27 14.1 22C14.1 17 16.6 13.7 20.8 13.7C22.6 13.7 24.1 14.3 25.4 15.6L29.5 11.5Z" fill="white"/>
+  <text x="58" y="20" fill="#171717" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="800" letter-spacing="3">CRESTWADEN</text>
+  <text x="58" y="35" fill="#171717" font-family="Inter,Arial,sans-serif" font-size="9" font-weight="700" letter-spacing="5">HOLDING</text>
+</svg>
