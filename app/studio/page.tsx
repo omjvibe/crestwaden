@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import Image from 'next/image'
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -12,6 +11,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { PerformanceVehicleConfigurator } from '@/components/performance-vehicle-configurator'
+import { BrandLogo } from '@/components/brand-logo'
 
 export const metadata = {
   title: 'Crestwaden 3D Studio | Performance Vehicle Concept',
@@ -34,14 +34,8 @@ export default function StudioPage() {
               <span>Back to Home</span>
             </Link>
             <div className="h-4 w-px bg-white/20 hidden sm:block" />
-            <Link href="/" className="flex items-center gap-2">
-              <Image
-                src="/crestwaden-logo.svg"
-                alt="Crestwaden Holding"
-                width={70}
-                height={14}
-                className="h-3.5 w-auto brightness-0 invert"
-              />
+            <Link href="/" className="flex items-center gap-2.5">
+              <BrandLogo dark compact />
               <span className="font-mono text-xs font-bold tracking-[0.2em] text-white">
                 3D STUDIO
               </span>

@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { getOrCreateProfile } from '@/lib/supabase/profile'
 import { redirect } from 'next/navigation'
 import { InvestmentsClient } from './investments-client'
 import { ROADSTER_INVESTMENTS, isPremiumVip, isRoadsterInvestment, applyRoadsterDiscount } from '@/lib/data/roadster-defaults'
@@ -8,11 +9,7 @@ export default async function InvestmentsPage() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', user.id)
-    .single()
+  const profile = await getOrCreateProfile(supabase, user)
 
   const { data: dbInvestments } = await supabase
     .from('investments')

@@ -42,7 +42,7 @@ export async function middleware(request: NextRequest) {
         .from('profiles')
         .select('role')
         .eq('id', user.id)
-        .single()
+        .maybeSingle()
 
       if (profile?.role === 'admin') {
         const url = request.nextUrl.clone()
@@ -66,7 +66,7 @@ export async function middleware(request: NextRequest) {
     .from('profiles')
     .select('role, is_kyc_mandated, kyc_status')
     .eq('id', user.id)
-    .single()
+    .maybeSingle()
 
   // Admin routes require admin role
   if (pathname.startsWith('/admin')) {

@@ -77,7 +77,7 @@ function ContactlessIcon({ className = 'w-4 h-4' }: { className?: string }) {
 }
 
 interface Props {
-  profile: Profile
+  profile: Profile | null
   cryptoAddresses: CryptoAddress[]
   depositRequests: DepositRequest[]
   withdrawalRequests: WithdrawalRequest[]
@@ -157,6 +157,10 @@ export function WalletClient({
 
   const handleDepositSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!profile?.id) {
+      toast('Profile Unavailable', 'Please reload or sign in again to submit a deposit.', 'error')
+      return
+    }
     const amt = parseFloat(depositAmount)
     if (isNaN(amt) || amt <= 0) {
       toast('Invalid Amount', 'Please enter a valid deposit amount.', 'error')
@@ -194,6 +198,10 @@ export function WalletClient({
 
   const handleWithdrawSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!profile?.id) {
+      toast('Profile Unavailable', 'Please reload or sign in again to submit a withdrawal.', 'error')
+      return
+    }
     const amt = parseFloat(withdrawAmount)
     if (isNaN(amt) || amt <= 0) {
       toast('Invalid Amount', 'Please enter a valid withdrawal amount.', 'error')
@@ -278,14 +286,14 @@ export function WalletClient({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="grid size-12 place-items-center rounded-full bg-gradient-to-tr from-primary/30 to-primary/10 text-primary font-bold shadow-sm ring-2 ring-primary/20">
-              {profile.full_name
+              {profile?.full_name
                 ? profile.full_name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()
-                : 'TC'}
+                : 'CW'}
             </div>
             <div>
               <p className="text-xs font-medium text-muted-foreground">Hello,</p>
               <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl text-foreground">
-                {profile.full_name || 'Institutional Member'}
+                {profile?.full_name || 'Institutional Member'}
               </h1>
             </div>
           </div>
@@ -855,14 +863,14 @@ export function WalletClient({
             <div className="flex items-center justify-between rounded-3xl border border-border bg-card p-5 shadow-sm">
               <div className="flex items-center gap-3">
                 <div className={`grid size-11 place-items-center rounded-2xl ${
-                  profile.kyc_status === 'approved' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-amber-500/10 text-amber-500'
+                  profile?.kyc_status === 'approved' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-amber-500/10 text-amber-500'
                 }`}>
                   <ShieldCheck size={22} />
                 </div>
                 <div>
                   <p className="text-xs font-bold text-foreground">KYC Identity Mandate</p>
                   <p className="font-mono text-[11px] text-muted-foreground capitalize">
-                    Status: {profile.kyc_status || 'Pending'}
+                    Status: {profile?.kyc_status || 'Pending'}
                   </p>
                 </div>
               </div>

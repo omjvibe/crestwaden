@@ -97,13 +97,40 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true)
   const supabase = createClient()
 
-  const fetchProfile = async (userId: string) => {
-    const { data } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .single()
-    setProfile(data as Profile | null)
+  const fetchProfile = async (authUser: any) => {
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', authUser.id)
+        .maybeSingle()
+
+      if (data) {
+        setProfile(data as Profile)
+        return
+      }
+
+      if (!error) {
+        const { data: created } = await supabase
+          .from('profiles')
+          .upsert(
+            {
+              id: authUser.id,
+              email: authUser.email || '',
+              full_name: authUser.user_metadata?.full_name || '',
+            },
+            { onConflict: 'id' }
+          )
+          .select('*')
+          .maybeSingle()
+        setProfile((created as Profile | null) ?? null)
+        return
+      }
+
+      setProfile(null)
+    } catch {
+      setProfile(null)
+    }
   }
 
   const signOut = async () => {
@@ -114,24 +141,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const init = async () => {
-      const { data: { session } } = await supabase.auth.getSession()
-      if (session?.user) {
-        setUser(session.user)
-        await fetchProfile(session.user.id)
+      try {
+        const { data: { session } } = await supabase.auth.getSession()
+        if (session?.user) {
+          setUser(session.user)
+          await fetchProfile(session.user)
+        }
+      } finally {
+        setLoading(false)
       }
-      setLoading(false)
     }
     init()
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      if (session?.user) {
-        setUser(session.user)
-        await fetchProfile(session.user.id)
-      } else {
-        setUser(null)
-        setProfile(null)
+      try {
+        if (session?.user) {
+          setUser(session.user)
+          await fetchProfile(session.user)
+        } else {
+          setUser(null)
+          setProfile(null)
+        }
+      } finally {
+        setLoading(false)
       }
-      setLoading(false)
     })
 
     return () => subscription.unsubscribe()

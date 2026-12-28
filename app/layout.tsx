@@ -8,6 +8,11 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://crestwaden.com'),
   title: 'Crestwaden Holding | Invest in the Future',
   description: 'A modern investment platform for building your portfolio around the companies and ideas moving humanity forward.',
+  icons: {
+    icon: '/crestwaden-monogram.png',
+    shortcut: '/crestwaden-monogram.png',
+    apple: '/crestwaden-monogram.png',
+  },
   openGraph: {
     title: 'Crestwaden Holding',
     description: 'Explore investment opportunities and manage your portfolio with Crestwaden Holding.',

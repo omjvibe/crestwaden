@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { getOrCreateProfile } from '@/lib/supabase/profile'
 import { redirect, notFound } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -14,7 +15,7 @@ export default async function StockDetailPage({ params }: { params: Promise<{ sy
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const { data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).single()
+  const profile = await getOrCreateProfile(supabase, user)
   const { data: stock } = await supabase
     .from('stocks')
     .select('*')

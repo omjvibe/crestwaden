@@ -1,5 +1,6 @@
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { getOrCreateProfile } from '@/lib/supabase/profile'
 import { AuctionDetailClient } from './detail-client'
 import {
   ROADSTER_AUCTION,
@@ -23,11 +24,7 @@ export default async function AuctionDetailPage({
   if (!user) redirect(`/login?redirect=/auctions/${id}`)
 
   // Fetch user profile
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', user.id)
-    .single()
+  const profile = await getOrCreateProfile(supabase, user)
 
   // Fetch auction details
   const { data: dbAuction } = await supabase

@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { getOrCreateProfile } from '@/lib/supabase/profile'
 import { redirect } from 'next/navigation'
 import { GiveawaysClient } from './giveaways-client'
 
@@ -7,11 +8,7 @@ export default async function GiveawaysPage() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('id, wallet_balance, vip_tier')
-    .eq('id', user.id)
-    .single()
+  const profile = await getOrCreateProfile(supabase, user)
 
   const { data: giveaways } = await supabase
     .from('giveaways')

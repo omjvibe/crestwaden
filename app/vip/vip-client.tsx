@@ -51,18 +51,22 @@ const tierIcons: Record<string, React.ReactNode> = {
   Platinum: <Crown size={24} />,
 }
 
-export function VipClient({ tiers: dbTiers, profile }: { tiers: VipTierData[]; profile: Profile }) {
+export function VipClient({ tiers: dbTiers, profile }: { tiers: VipTierData[]; profile: Profile | null }) {
   const router = useRouter()
   const { toast } = useToast()
   const [upgrading, setUpgrading] = useState<string | null>(null)
 
-  const currentTier = (profile.vip_tier || 'standard').toLowerCase()
-  const userBalance = Number(profile.wallet_balance || 0)
+  const currentTier = (profile?.vip_tier || 'standard').toLowerCase()
+  const userBalance = Number(profile?.wallet_balance || 0)
 
   // Merge DB tiers or fallback to 5 tiers
   const activeTiers = dbTiers.length >= 5 ? dbTiers : (default5Tiers as VipTierData[])
 
   const handleUpgrade = async (tierName: string, price: number) => {
+    if (!profile?.id) {
+      toast('Profile Unavailable', 'Please reload or sign in again to upgrade your tier.', 'error')
+      return
+    }
     if (price > userBalance) {
       toast('Insufficient Balance', `Upgrade costs ${fmt(price)}, but you have ${fmt(userBalance)} in available cash. Deposit funds first.`, 'error')
       return
@@ -117,7 +121,7 @@ export function VipClient({ tiers: dbTiers, profile }: { tiers: VipTierData[]; p
           <div>
             <p className="font-mono text-[10px] uppercase tracking-widest text-primary">Your active membership</p>
             <p className="mt-1 text-2xl font-bold capitalize">{currentTier} Tier</p>
-            {profile.vip_expires_at && (
+            {profile?.vip_expires_at && (
               <p className="text-xs text-muted-foreground mt-0.5">
                 Active through {new Date(profile.vip_expires_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
               </p>

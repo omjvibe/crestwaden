@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import Image from 'next/image'
 import { ArrowUpRight, BarChart3, ChevronRight, Flame, Gift, Globe, LineChart, Lock, ShieldCheck, Users, Wallet, Zap } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { LandingThemeToggle } from './landing-client'
@@ -7,6 +6,7 @@ import { AnimatedCounter } from '@/components/ui/animated-counter'
 import { BreakingRoadsterBanner } from '@/components/breaking-roadster-banner'
 import { RoadsterUnveilSection } from '@/components/roadster-unveil-section'
 import { RealEstateShowcaseSection } from '@/components/real-estate-showcase-section'
+import { BrandLogo } from '@/components/brand-logo'
 
 export default async function Home() {
   const supabase = await createClient()
@@ -24,7 +24,7 @@ export default async function Home() {
         <BreakingRoadsterBanner />
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 md:px-10">
           <Link href="/" className="flex items-center gap-2">
-            <Image src="/crestwaden-logo.svg" alt="Crestwaden Holding" width={150} height={32} className="h-5 w-auto brightness-0 invert" />
+            <BrandLogo dark />
           </Link>
           <nav className="hidden items-center gap-7 text-xs text-white/70 md:flex">
             <a href="#roadster-unveil" className="transition-colors hover:text-white">3D Showcase</a>
@@ -240,7 +240,7 @@ export default async function Home() {
           <div className="flex flex-col gap-8 md:flex-row md:justify-between">
             <div>
               <div className="flex items-center gap-2">
-                <Image src="/crestwaden-logo.svg" alt="Crestwaden Holding" width={150} height={32} className="h-5 w-auto dark:brightness-0 dark:invert" />
+                <BrandLogo />
               </div>
               <p className="mt-3 max-w-xs text-xs leading-5 text-muted-foreground">
                 A modern investment platform for building your portfolio around the companies moving humanity forward.

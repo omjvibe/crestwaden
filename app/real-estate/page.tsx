@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { getOrCreateProfile } from '@/lib/supabase/profile'
 import { redirect } from 'next/navigation'
 import { RealEstateClient } from './real-estate-client'
 import type { RealEstateProperty, RealEstateInvestment } from '@/types'
@@ -11,11 +12,7 @@ export default async function RealEstatePage() {
 
   if (!user) redirect('/login')
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', user.id)
-    .single()
+  const profile = await getOrCreateProfile(supabase, user)
 
   // Fetch active properties
   const { data: properties } = await supabase

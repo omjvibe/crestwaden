@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { getOrCreateProfile } from '@/lib/supabase/profile'
 import { redirect, notFound } from 'next/navigation'
 import { InvestmentDetailClient } from './detail-client'
 import {
@@ -16,7 +17,7 @@ export default async function InvestmentDetailPage({ params }: { params: Promise
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const { data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).single()
+  const profile = await getOrCreateProfile(supabase, user)
   const { data: dbInvestment } = await supabase.from('investments').select('*').eq('id', id).single()
   const baseInvestment = dbInvestment || ROADSTER_INVESTMENTS.find(r => r.id === id) || null
 

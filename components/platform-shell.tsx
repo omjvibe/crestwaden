@@ -1,12 +1,12 @@
 'use client'
 
 import Link from 'next/link'
-import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { BarChart3, Bell, BriefcaseBusiness, Building2, ChevronRight, CircleHelp, Gavel, Gift, Home, LogOut, Mail, Menu, Monitor, Moon, Package, Rocket, Settings, ShieldCheck, Sun, UserRound, Wallet, WalletCards, X } from 'lucide-react'
 import { useAuth, useTheme } from '@/lib/auth/provider'
 import { GoogleTranslate } from '@/components/google-translate'
+import { BrandLogo } from '@/components/brand-logo'
 
 const userNav = [
   { href: '/dashboard', label: 'Overview', icon: Home },
@@ -64,14 +64,8 @@ export function ThemeToggle() {
 
 export function Brand({ dark = false }: { dark?: boolean }) {
   return (
-    <Link href="/" className={`flex items-center gap-2 text-sm font-bold tracking-[0.12em] ${dark ? 'text-white' : 'text-foreground'}`}>
-      <Image
-        src="/crestwaden-logo.svg"
-        alt="Crestwaden Holding"
-        width={150}
-        height={32}
-        className={`h-5 w-auto ${dark ? 'brightness-0 invert' : 'dark:brightness-0 dark:invert'}`}
-      />
+    <Link href="/" className="inline-flex items-center">
+      <BrandLogo dark={dark} />
     </Link>
   )
 }

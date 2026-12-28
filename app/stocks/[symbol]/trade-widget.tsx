@@ -11,7 +11,7 @@ function fmt(n: number) { return new Intl.NumberFormat('en-US', { style: 'curren
 
 interface Props {
   stock: Stock
-  profile: Profile
+  profile: Profile | null
   holding: PortfolioHolding | null
 }
 
@@ -22,13 +22,18 @@ export function StockTradeWidget({ stock, profile, holding }: Props) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  const userBalance = Number(profile.wallet_balance || 0)
+  const userBalance = Number(profile?.wallet_balance || 0)
   const numShares = parseFloat(shares) || 0
   const totalCost = numShares * Number(stock.price)
 
   const handleBuy = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+
+    if (!profile?.id) {
+      setError('Profile unavailable. Please reload or sign in again.')
+      return
+    }
 
     if (numShares <= 0) {
       setError('Please enter a valid number of shares.')
