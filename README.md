@@ -208,7 +208,7 @@ Dynamic tiers configured in PostgreSQL offering platform-wide investment and sto
 * Administrator giveaway publisher with an automated **Random Winner Picker** algorithm.
 
 ### 9. 💬 Omnichannel Customer Support Desk
-* **Smartsupp Live Support**: Embedded official live chat widget (`key: c05be36e24ee807115b86998797a8d2b55e08c7a`) accessible across all pages.
+* **Smartsupp Live Support**: Embedded official live chat widget (`key: 2adee85b493c7454bc3dc4c0a0d31e036e423d09`) accessible across all pages.
 * **In-App Support Tickets**: Threaded customer messaging desk with priority levels (Low, Normal, High, Urgent) and attachment handling.
 * **Admin Resolution Suite**: Administrative reply composer with 1-click ticket status transitions (`Open` &rarr; `In Progress` &rarr; `Resolved`).
 
