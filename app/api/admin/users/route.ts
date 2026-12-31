@@ -180,3 +180,96 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: message }, { status: 500 })
   }
 }
+
+export async function DELETE(req: Request) {
+  try {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single()
+
+    if (profile?.role !== 'admin') {
+      return NextResponse.json({ error: 'Forbidden. Admin credentials required.' }, { status: 403 })
+    }
+
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
+    }
+
+    const userId =
+      typeof body === 'object' && body !== null && 'userId' in body && typeof body.userId === 'string'
+        ? body.userId
+        : ''
+
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)) {
+      return NextResponse.json({ error: 'A valid userId is required' }, { status: 400 })
+    }
+
+    if (user.id === userId) {
+      return NextResponse.json({ error: 'You cannot delete your own account.' }, { status: 400 })
+    }
+
+    if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      console.error('[Admin Users API] SUPABASE_SERVICE_ROLE_KEY is not configured')
+      return NextResponse.json({ error: 'Account deletion is not configured on the server.' }, { status: 500 })
+    }
+
+    const db = createAdminClient()
+    const { data: target, error: targetError } = await db
+      .from('profiles')
+      .select('id, email, role')
+      .eq('id', userId)
+      .maybeSingle()
+
+    if (targetError) {
+      console.error('[Admin Users API] Failed to load user for deletion:', targetError)
+      return NextResponse.json({ error: 'Could not verify the account to delete.' }, { status: 500 })
+    }
+
+    if (!target) {
+      return NextResponse.json({ error: 'User not found.' }, { status: 404 })
+    }
+
+    if (target.role === 'admin') {
+      return NextResponse.json({ error: 'Admin accounts cannot be deleted from user management.' }, { status: 400 })
+    }
+
+    const { error: deleteError } = await db.auth.admin.deleteUser(userId)
+    if (deleteError) {
+      console.error('[Admin Users API] Failed to delete user:', deleteError)
+      return NextResponse.json({ error: deleteError.message }, { status: 500 })
+    }
+
+    const { error: auditError } = await db.from('admin_activity_logs').insert({
+      admin_id: user.id,
+      action: 'delete_user',
+      entity_type: 'user',
+      entity_id: userId,
+      metadata: { email: target.email },
+    })
+
+    if (auditError) {
+      console.error('[Admin Users API] User deleted, but audit logging failed:', auditError)
+    }
+
+    return NextResponse.json({
+      success: true,
+      auditWarning: auditError ? 'User was deleted, but the activity log could not be saved.' : undefined,
+    })
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Internal server error'
+    console.error('[Admin Users API Delete Error]', err)
+    return NextResponse.json({ error: message }, { status: 500 })
+  }
+}

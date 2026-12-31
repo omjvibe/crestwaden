@@ -186,7 +186,7 @@ CREATE TABLE IF NOT EXISTS giveaways (
   starts_at TIMESTAMPTZ NOT NULL,
   ends_at TIMESTAMPTZ NOT NULL,
   status TEXT DEFAULT 'upcoming' CHECK (status IN ('upcoming', 'active', 'ended')),
-  winner_id UUID REFERENCES profiles(id),
+  winner_id UUID REFERENCES profiles(id) ON DELETE SET NULL,
   entry_fee NUMERIC(10,2) DEFAULT 0,
   max_entries INTEGER,
   eligible_tiers TEXT[],
@@ -223,7 +223,7 @@ CREATE TABLE IF NOT EXISTS kyc_documents (
   file_url TEXT NOT NULL,
   status TEXT DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
   admin_notes TEXT,
-  reviewed_by UUID REFERENCES profiles(id),
+  reviewed_by UUID REFERENCES profiles(id) ON DELETE SET NULL,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   reviewed_at TIMESTAMPTZ
 );
@@ -237,7 +237,7 @@ CREATE TABLE IF NOT EXISTS support_tickets (
   category TEXT NOT NULL,
   status TEXT DEFAULT 'open' CHECK (status IN ('open', 'in_progress', 'waiting', 'resolved')),
   priority TEXT DEFAULT 'normal' CHECK (priority IN ('low', 'normal', 'high', 'urgent')),
-  assigned_admin UUID REFERENCES profiles(id),
+  assigned_admin UUID REFERENCES profiles(id) ON DELETE SET NULL,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -246,7 +246,7 @@ CREATE TABLE IF NOT EXISTS support_tickets (
 CREATE TABLE IF NOT EXISTS support_messages (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   ticket_id UUID NOT NULL REFERENCES support_tickets(id) ON DELETE CASCADE,
-  sender_id UUID NOT NULL REFERENCES profiles(id),
+  sender_id UUID REFERENCES profiles(id) ON DELETE SET NULL,
   message TEXT NOT NULL,
   is_internal BOOLEAN DEFAULT false,
   created_at TIMESTAMPTZ DEFAULT NOW()
@@ -267,7 +267,7 @@ CREATE TABLE IF NOT EXISTS notifications (
 -- 1.16 ADMIN ACTIVITY LOGS
 CREATE TABLE IF NOT EXISTS admin_activity_logs (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  admin_id UUID NOT NULL REFERENCES profiles(id),
+  admin_id UUID REFERENCES profiles(id) ON DELETE SET NULL,
   action TEXT NOT NULL,
   entity_type TEXT NOT NULL,
   entity_id UUID,

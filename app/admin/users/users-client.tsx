@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Search, X, Pencil, DollarSign, Users } from 'lucide-react'
+import { Search, X, Pencil, Trash2, DollarSign, Users } from 'lucide-react'
 import { PlatformShell } from '@/components/platform-shell'
 import { useToast } from '@/components/ui/toast'
 import type { Profile, VipTier, KycStatus, UserRole } from '@/types'
@@ -37,6 +37,7 @@ export function AdminUsersClient({ users: initial }: { users: Profile[] }) {
   const [search, setSearch] = useState('')
   const [editing, setEditing] = useState<Profile | null>(null)
   const [saving, setSaving] = useState(false)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
 
   // Form state for edit modal
   const [form, setForm] = useState({
@@ -110,6 +111,37 @@ export function AdminUsersClient({ users: initial }: { users: Profile[] }) {
       toast('Update Failed', message)
     } finally {
       setSaving(false)
+    }
+  }
+
+  const handleDelete = async (user: Profile) => {
+    const confirmed = window.confirm(
+      `Permanently delete ${user.full_name || user.email} (${user.email})?\n\nThis removes the account and its associated profile data, including financial history and holdings. This cannot be undone.`
+    )
+    if (!confirmed) return
+
+    setDeletingId(user.id)
+    try {
+      const res = await fetch('/api/admin/users', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: user.id }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Delete failed')
+
+      setUsers(prev => prev.filter(u => u.id !== user.id))
+      toast(
+        data.auditWarning ? 'User Deleted (Audit Warning)' : 'User Deleted',
+        data.auditWarning || `Permanently deleted ${user.email}.`,
+        data.auditWarning ? 'error' : 'success'
+      )
+      router.refresh()
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Unknown error'
+      toast('Delete Failed', message, 'error')
+    } finally {
+      setDeletingId(null)
     }
   }
 
@@ -195,13 +227,26 @@ export function AdminUsersClient({ users: initial }: { users: Profile[] }) {
                 {u.role}
               </span>
 
-              <button
-                onClick={() => openEdit(u)}
-                className="flex items-center gap-1.5 border border-border px-3 py-1.5 text-xs font-bold uppercase hover:border-primary hover:text-primary transition-colors"
-              >
-                <Pencil size={12} />
-                Edit
-              </button>
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  onClick={() => openEdit(u)}
+                  className="flex items-center gap-1.5 border border-border px-3 py-1.5 text-xs font-bold uppercase hover:border-primary hover:text-primary transition-colors"
+                >
+                  <Pencil size={12} />
+                  Edit
+                </button>
+                {u.role !== 'admin' && (
+                  <button
+                    onClick={() => handleDelete(u)}
+                    disabled={deletingId !== null}
+                    aria-label={`Delete ${u.email}`}
+                    className="flex items-center gap-1.5 border border-destructive/40 px-3 py-1.5 text-xs font-bold uppercase text-destructive hover:border-destructive hover:bg-destructive/10 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <Trash2 size={12} />
+                    {deletingId === u.id ? 'Deleting...' : 'Delete'}
+                  </button>
+                )}
+              </div>
             </div>
           ))}
 

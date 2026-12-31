@@ -122,7 +122,7 @@ CRESTWADEN HOLDING PLATFORM
 │
 └── 🛡️ 4. EXECUTIVE ADMIN COMMAND CENTER (Admin Role Gated)
     ├── /admin                    # High-level KPIs: Active investments, orders, KYC queue, ticket load
-    ├── /admin/users              # User directory, KYC mandate toggle, user ↔ admin role switching
+    ├── /admin/users              # User directory, profile management, role switching, and permanent user deletion
     ├── /admin/wallet             # Deposit/withdrawal queue, user balance overrides, crypto addresses (PIN guarded)
     ├── /admin/investments        # Investment fund creator & full edit modal (name, category, return %, duration)
     ├── /admin/stocks             # Stock ticker manager, live price updates, custom icon URL input
@@ -518,7 +518,8 @@ Open the **[Supabase SQL Editor](https://supabase.com/dashboard/project/_/sql)**
 10. [`supabase/migrations/010_real_estate.sql`](supabase/migrations/010_real_estate.sql) &mdash; *Real estate investment schema*
 11. [`supabase/migrations/011_profiles_vip_tier_check.sql`](supabase/migrations/011_profiles_vip_tier_check.sql) &mdash; *Profile and VIP tier alignment*
 12. [`supabase/migrations/012_crestwaden_rebrand.sql`](supabase/migrations/012_crestwaden_rebrand.sql) &mdash; *Updates existing sample records to the Crestwaden Holding identity*
-13. [`supabase/seed.sql`](supabase/seed.sql) &mdash; *Sample inventory, stock tickers, and investment opportunities*
+13. [`supabase/migrations/013_user_deletion.sql`](supabase/migrations/013_user_deletion.sql) &mdash; *Preserves references and history when accounts are deleted*
+14. [`supabase/seed.sql`](supabase/seed.sql) &mdash; *Sample inventory, stock tickers, and investment opportunities*
 
 ---
 

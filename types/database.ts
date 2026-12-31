@@ -197,7 +197,7 @@ export interface SupportTicket {
 export interface SupportMessage {
   id: string
   ticket_id: string
-  sender_id: string
+  sender_id: string | null
   message: string
   is_internal: boolean
   created_at: string
@@ -217,7 +217,7 @@ export interface Notification {
 
 export interface AdminActivityLog {
   id: string
-  admin_id: string
+  admin_id: string | null
   action: string
   entity_type: string
   entity_id: string | null
